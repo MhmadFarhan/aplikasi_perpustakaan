@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Dashboard</h1>
+
+    <!-- Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Card Anggota -->
+        <a href="/anggota" class="block bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition cursor-pointer">
+            <div class="flex items-center gap-4">
+                <div class="bg-blue-100 p-3 rounded-full">
+                    <i data-lucide="users" class="text-blue-600 w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-700">Jumlah Anggota</h2>
+                    <p class="text-3xl font-bold text-blue-600">{{ total_anggota }}</p>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card Buku -->
+        <a href="/buku" class="block bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition cursor-pointer">
+            <div class="flex items-center gap-4">
+                <div class="bg-green-100 p-3 rounded-full">
+                    <i data-lucide="book-open" class="text-green-600 w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-700">Jumlah Buku</h2>
+                    <p class="text-3xl font-bold text-green-600">{{ total_buku }}</p>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card Peminjaman -->
+        <a href="/peminjaman" class="block bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition cursor-pointer">
+            <div class="flex items-center gap-4">
+                <div class="bg-yellow-100 p-3 rounded-full">
+                    <i data-lucide="book-check" class="text-yellow-600 w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-700">Peminjaman Aktif</h2>
+                    <p class="text-3xl font-bold text-yellow-600">{{ total_peminjaman }}</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Grafik Laporan -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Grafik Peminjaman per Bulan -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Laporan Peminjaman per Bulan</h2>
+            <canvas id="peminjamanChart" height="300"></canvas>
+        </div>
+
+        <!-- Grafik Buku Terpopuler -->
+        <div class="bg-white rounded-xl shadow-md p-6 min-h-[400px] relative">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Buku Terpopuler</h2>
+            <canvas id="bukuChart" class="w-full h-[350px]"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Grafik Peminjaman per Bulan
+        const peminjamanCtx = document.getElementById('peminjamanChart').getContext('2d');
+        const peminjamanChart = new Chart(peminjamanCtx, {
+            type: 'bar',
+            data: {
+                labels: JSON.parse('{{ bulan_labels|tojson|safe }}'),
+                datasets: [{
+                    label: 'Jumlah Peminjaman',
+                    data: JSON.parse('{{ peminjaman_data|tojson|safe }}'),
+                    backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+        // Grafik Buku Terpopuler
+        const bukuCtx = document.getElementById('bukuChart').getContext('2d');
+        const bukuChart = new Chart(bukuCtx, {
+            type: 'doughnut',
+            data: {
+                labels: JSON.parse('{{ buku_labels|tojson|safe }}'),
+                datasets: [{
+                    data: JSON.parse('{{ buku_data|tojson|safe }}'),
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.7)',
+                        'rgba(16, 185, 129, 0.7)',
+                        'rgba(245, 158, 11, 0.7)',
+                        'rgba(244, 63, 94, 0.7)',
+                        'rgba(139, 92, 246, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(59, 130, 246, 1)',
+                        'rgba(16, 185, 129, 1)',
+                        'rgba(245, 158, 11, 1)',
+                        'rgba(244, 63, 94, 1)',
+                        'rgba(139, 92, 246, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                label += context.raw + ' peminjaman';
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

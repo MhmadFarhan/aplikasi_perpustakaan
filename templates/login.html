@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<!-- Container utama fullscreen -->
+<div class="flex flex-col min-h-screen w-full overflow-hidden">
+
+      <!-- Full-size Background -->
+      <div class="absolute inset-0 bg-cover bg-center" 
+           style="background-image: url('/static/images/login-bg.jpg');"></div>
+
+  <!-- Navbar -->
+  <nav class="absolute top-0 left-0 w-full z-20 bg-white bg-opacity-90 shadow p-4 flex items-center">
+    <img src="{{ url_for('static', filename='images/favicon-32x32.png') }}" alt="Logo" class="h-8 mr-3">
+    <span class="text-xl font-semibold text-gray-800">Perpustakaan</span>
+  </nav>
+
+  <!-- Form login -->
+  <div class="absolute inset-0 flex items-center justify-center z-10 p-4">
+    <div class="bg-white/90 backdrop-blur-md p-8 rounded-lg shadow-xl w-full max-w-md">
+      <h2 class="text-3xl font-bold mb-6 text-center">Login</h2>
+      <form method="POST" class="space-y-4">
+        <div>
+          <label for="username" class="block text-sm font-medium mb-1">Username</label>
+          <input type="text" id="username" name="username"
+                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label for="password" class="block text-sm font-medium mb-1">Password</label>
+          <input type="password" id="password" name="password"
+                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+        </div>
+        <button type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md transition-colors duration-200">
+          Login
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
